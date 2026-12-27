@@ -1,0 +1,203 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+  EGYPTIAN_MOBILE_PREFIXES,
+  EGYPTIAN_OPERATORS,
+  PORTABILITY_WARNING,
+  cleanEgyptianMobile,
+  detectOperator,
+  equalsEgyptianMobile,
+  formatEgyptianMobile,
+  getOperator,
+  isValidEgyptianMobile,
+  maskEgyptianMobile,
+  normalizeDigits,
+  normalizeEgyptianMobile,
+  parseEgyptianMobile,
+  toE164,
+  toNational,
+  validateEgyptianMobile,
+} from '../dist/esm/index.js';
+
+describe('parseEgyptianMobile', () => {
+  it('parses a national number into every form', () => {
+    assert.deepEqual(parseEgyptianMobile('01012345678'), {
+      national: '01012345678',
+      nationalFormatted: '0101 234 5678',
+      e164: '+201012345678',
+      internationalFormatted: '+20 101 234 5678',
+      idd: '00201012345678',
+      prefix: '010',
+      subscriberNumber: '12345678',
+      operator: { code: 'vodafone', name: 'Vodafone Egypt', prefix: '010' },
+      portabilityWarning: PORTABILITY_WARNING,
+    });
+  });
+
+  it('accepts +20, 0020, bare 20, trunk (0) and no-trunk forms', () => {
+    for (const input of [
+      '+201012345678',
+      '+20 101 234 5678',
+      '00201012345678',
+      '0020 101-234-5678',
+      '201012345678',
+      '+20 (0)101 234 5678',
+      '0020 (0)1012345678',
+      '1012345678',
+      ' 01012345678 ',
+    ]) {
+      assert.equal(parseEgyptianMobile(input)?.national, '01012345678', input);
+    }
+  });
+
+  it('strips spaces, dashes, dots and parentheses', () => {
+    assert.equal(normalizeEgyptianMobile('0101-234-5678'), '01012345678');
+    assert.equal(normalizeEgyptianMobile('0101.234.5678'), '01012345678');
+    assert.equal(normalizeEgyptianMobile('(0101) 234 5678'), '01012345678');
+    assert.equal(normalizeEgyptianMobile('0101 234 5678'), '01012345678');
+  });
+
+  it('accepts Arabic-Indic and Eastern Arabic digits', () => {
+    assert.equal(normalizeEgyptianMobile('٠١٠١٢٣٤٥٦٧٨'), '01012345678');
+    assert.equal(normalizeEgyptianMobile('+٢٠ ١٠١ ٢٣٤ ٥٦٧٨'), '01012345678');
+    assert.equal(normalizeEgyptianMobile('۰۱۰۱۲۳۴۵۶۷۸'), '01012345678');
+    assert.equal(normalizeDigits('٠١٢'), '012');
+  });
+
+  it('returns null for invalid input', () => {
+    for (const input of [
+      '',
+      '   ',
+      '01312345678', // unallocated prefix
+      '01412345678',
+      '01612345678',
+      '0101234567', // too short
+      '010123456789', // too long
+      '0212345678', // Cairo landline
+      '+441234567890', // not Egypt
+      '0101234567a',
+      'call me',
+      '+',
+      null,
+      undefined,
+      1012345678,
+      {},
+      [],
+    ]) {
+      assert.equal(parseEgyptianMobile(input), null, String(input));
+      assert.equal(isValidEgyptianMobile(input), false, String(input));
+    }
+  });
+});
+
+describe('operators', () => {
+  it('maps every allocated prefix to its original operator', () => {
+    assert.deepEqual(EGYPTIAN_MOBILE_PREFIXES, ['010', '011', '012', '015']);
+    assert.equal(getOperator('01012345678')?.name, 'Vodafone Egypt');
+    assert.equal(getOperator('01112345678')?.name, 'Etisalat Egypt');
+    assert.equal(getOperator('01212345678')?.name, 'Orange Egypt');
+    assert.equal(getOperator('01512345678')?.name, 'WE');
+    assert.equal(getOperator('+201512345678')?.code, 'we');
+    assert.equal(EGYPTIAN_OPERATORS['012'].code, 'orange');
+  });
+
+  it('always carries the portability warning', () => {
+    const operator = detectOperator('01012345678');
+    assert.match(operator.portabilityWarning, /portability/i);
+    assert.match(parseEgyptianMobile('01012345678').portabilityWarning, /originally allocated/);
+  });
+
+  it('returns null for invalid numbers', () => {
+    assert.equal(getOperator('01312345678'), null);
+    assert.equal(getOperator(''), null);
+  });
+});
+
+describe('validateEgyptianMobile reasons', () => {
+  const reason = (input) => validateEgyptianMobile(input).reason;
+
+  it('distinguishes failure reasons', () => {
+    assert.equal(reason(null), 'not-a-string');
+    assert.equal(reason(''), 'empty');
+    assert.equal(reason('010-abc-5678'), 'invalid-characters');
+    assert.equal(reason('+966501234567'), 'unsupported-country-code');
+    assert.equal(reason('00441012345678'), 'unsupported-country-code');
+    assert.equal(reason('0212345678'), 'not-a-mobile');
+    assert.equal(reason('0331234567'), 'not-a-mobile');
+    assert.equal(reason('0101234567'), 'invalid-length');
+    assert.equal(reason('+20101234567'), 'invalid-length');
+    assert.equal(reason('01312345678'), 'invalid-prefix');
+    assert.equal(validateEgyptianMobile('01012345678').valid, true);
+  });
+});
+
+describe('conversion and formatting', () => {
+  it('converts between national and E.164', () => {
+    assert.equal(toE164('0111 234 5678'), '+201112345678');
+    assert.equal(toNational('+201112345678'), '01112345678');
+    assert.equal(toNational('00201112345678'), '01112345678');
+    assert.equal(toE164('invalid'), null);
+    assert.equal(toNational(null), null);
+  });
+
+  it('formats in every style', () => {
+    assert.equal(formatEgyptianMobile('01512345678'), '0151 234 5678');
+    assert.equal(formatEgyptianMobile('01512345678', 'national-compact'), '01512345678');
+    assert.equal(formatEgyptianMobile('01512345678', 'international'), '+20 151 234 5678');
+    assert.equal(formatEgyptianMobile('01512345678', 'e164'), '+201512345678');
+    assert.equal(formatEgyptianMobile('01512345678', 'idd'), '00201512345678');
+    assert.equal(formatEgyptianMobile('nope'), null);
+  });
+
+  it('cleanEgyptianMobile is an alias of normalizeEgyptianMobile', () => {
+    assert.equal(cleanEgyptianMobile, normalizeEgyptianMobile);
+  });
+});
+
+describe('maskEgyptianMobile', () => {
+  it('masks with defaults and custom options', () => {
+    assert.equal(maskEgyptianMobile('01012345678'), '0101****678');
+    assert.equal(maskEgyptianMobile('+20 101 234 5678'), '0101****678');
+    assert.equal(maskEgyptianMobile('01012345678', { style: 'e164' }), '+2010*****678');
+    assert.equal(
+      maskEgyptianMobile('01012345678', { visibleStart: 3, visibleEnd: 2, maskChar: '•' }),
+      '010••••••78',
+    );
+    assert.equal(
+      maskEgyptianMobile('01012345678', { visibleStart: 0, visibleEnd: 0 }),
+      '***********',
+    );
+    assert.equal(
+      maskEgyptianMobile('01012345678', { visibleStart: 4, visibleEnd: 0 }),
+      '0101*******',
+    );
+  });
+
+  it('returns null for invalid numbers', () => {
+    assert.equal(maskEgyptianMobile('01312345678'), null);
+    assert.equal(maskEgyptianMobile(null), null);
+  });
+
+  it('throws RangeError for programmer-error options', () => {
+    assert.throws(() => maskEgyptianMobile('01012345678', { visibleStart: 8, visibleEnd: 3 }), RangeError);
+    assert.throws(() => maskEgyptianMobile('01012345678', { visibleStart: -1 }), RangeError);
+    assert.throws(() => maskEgyptianMobile('01012345678', { visibleEnd: 1.5 }), RangeError);
+    assert.throws(() => maskEgyptianMobile('01012345678', { maskChar: '**' }), RangeError);
+    assert.throws(() => maskEgyptianMobile('01012345678', { maskChar: '' }), RangeError);
+  });
+});
+
+describe('equalsEgyptianMobile', () => {
+  it('compares across written forms', () => {
+    assert.equal(equalsEgyptianMobile('0101 234 5678', '+201012345678'), true);
+    assert.equal(equalsEgyptianMobile('00201012345678', '1012345678'), true);
+    assert.equal(equalsEgyptianMobile('01012345678', '01112345678'), false);
+  });
+
+  it('invalid values are never equal', () => {
+    assert.equal(equalsEgyptianMobile('nope', 'nope'), false);
+    assert.equal(equalsEgyptianMobile(null, null), false);
+    assert.equal(equalsEgyptianMobile('01012345678', null), false);
+  });
+});
