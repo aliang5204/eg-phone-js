@@ -1,1 +1,1 @@
-{"compilerOptions":{"declaration":false,"module":"CommonJS","outDir":"dist/cjs"},"extends":"./tsconfig.json"}
+{"compilerOptions":{"declaration":true,"module":"CommonJS","outDir":"dist/cjs"},"extends":"./tsconfig.json"}

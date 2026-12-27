@@ -1,1 +1,73 @@
-{"author":{"name":"Mohamed Ahmed Marai Omar","url":"https://github.com/mohmad-dev"},"bugs":{"url":"https://github.com/mohmad-dev/eg-phone-js/issues"},"description":"Zero-dependency TypeScript/JavaScript library to clean, validate, format, convert (E.164/national), detect the operator of, and mask Egyptian mobile numbers (010/011/012/015).","devDependencies":{"typescript":"^7.1.2"},"engines":{"node":">=18"},"exports":{".":{"import":"./dist/esm/index.js","require":"./dist/cjs/index.js","types":"./dist/esm/index.d.ts"},"./package.json":"./package.json"},"files":["dist","README.md","CHANGELOG.md","LICENSE"],"homepage":"https://github.com/mohmad-dev/eg-phone-js#readme","keywords":["egypt","egyptian","phone","mobile","phone-number","validation","e164","vodafone","orange","etisalat","we","masking","typescript","zero-dependencies"],"license":"MIT","main":"./dist/cjs/index.js","module":"./dist/esm/index.js","name":"@mohmad-dev/eg-phone-js","publishConfig":{"access":"public"},"repository":{"type":"git","url":"git+https://github.com/mohmad-dev/eg-phone-js.git"},"scripts":{"build":"tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node -e \"const fs=require('fs');fs.writeFileSync('dist/esm/package.json',JSON.stringify({type:'module'})+'\\n');fs.writeFileSync('dist/cjs/package.json',JSON.stringify({type:'commonjs'})+'\\n')\"","prepublishOnly":"npm test","test":"npm run build && node --test","typecheck":"tsc -p tsconfig.json --noEmit"},"sideEffects":false,"type":"commonjs","types":"./dist/esm/index.d.ts","version":"0.1.0"}
+{
+  "author": {
+    "name": "Mohamed Ahmed Marai Omar",
+    "url": "https://github.com/mohmad-dev"
+  },
+  "bugs": {
+    "url": "https://github.com/mohmad-dev/eg-phone-js/issues"
+  },
+  "description": "Zero-dependency TypeScript/JavaScript library to clean, validate, format, convert (E.164/national), detect the operator of, and mask Egyptian mobile numbers (010/011/012/015).",
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "homepage": "https://github.com/mohmad-dev/eg-phone-js#readme",
+  "keywords": [
+    "egypt",
+    "egyptian",
+    "phone",
+    "mobile",
+    "phone-number",
+    "validation",
+    "e164",
+    "vodafone",
+    "orange",
+    "etisalat",
+    "we",
+    "masking",
+    "typescript",
+    "zero-dependencies"
+  ],
+  "license": "MIT",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "name": "@mohmad-dev/eg-phone-js",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mohmad-dev/eg-phone-js.git"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node -e \"const fs=require('fs');fs.writeFileSync('dist/esm/package.json',JSON.stringify({type:'module'})+'\\n');fs.writeFileSync('dist/cjs/package.json',JSON.stringify({type:'commonjs'})+'\\n')\"",
+    "prepublishOnly": "npm test",
+    "test": "npm run build && node --test",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "sideEffects": false,
+  "type": "commonjs",
+  "types": "./dist/esm/index.d.ts",
+  "version": "0.1.0"
+}
