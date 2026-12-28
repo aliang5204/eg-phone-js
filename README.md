@@ -165,6 +165,16 @@ npm run typecheck
 
 No runtime dependencies; the only dev dependency is TypeScript.
 
+## Related packages
+
+Part of a small set of zero-dependency libraries for Arabic/Egyptian apps:
+
+- [`@mohmad-dev/egypt-id-js`](https://www.npmjs.com/package/@mohmad-dev/egypt-id-js) — Egyptian national ID parsing and validation
+- [`@mohmad-dev/eg-phone-js`](https://github.com/mohmad-dev/eg-phone-js) — Egyptian mobile validation, formatting and operator detection
+- [`@mohmad-dev/arabic-money-js`](https://github.com/mohmad-dev/arabic-money-js) — Arabic money formatting/parsing with exact minor units
+- [`@mohmad-dev/arabic-slug-js`](https://github.com/mohmad-dev/arabic-slug-js) — Arabic text to URL-safe slugs
+- [`@mohmad-dev/arabic-helpers-js`](https://www.npmjs.com/package/@mohmad-dev/arabic-helpers-js) — Arabic dates, digits, text and phone helpers
+
 ## License
 
 [MIT](LICENSE) © Mohamed Ahmed Marai Omar

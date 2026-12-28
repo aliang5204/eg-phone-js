@@ -47,7 +47,16 @@
     "we",
     "masking",
     "typescript",
-    "zero-dependencies"
+    "zero-dependencies",
+    "egypt-phone",
+    "phone-validation",
+    "mobile-validation",
+    "whatsapp",
+    "otp",
+    "sms",
+    "arabic-digits",
+    "esm",
+    "commonjs"
   ],
   "license": "MIT",
   "main": "./dist/cjs/index.js",
