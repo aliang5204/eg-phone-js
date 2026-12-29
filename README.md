@@ -1,5 +1,7 @@
 # eg-phone-js
 
+[![npm version](https://img.shields.io/npm/v/%40mohmad-dev%2Feg-phone-js)](https://www.npmjs.com/package/@mohmad-dev/eg-phone-js) [![npm downloads](https://img.shields.io/npm/dm/%40mohmad-dev%2Feg-phone-js)](https://www.npmjs.com/package/@mohmad-dev/eg-phone-js) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Clean, validate, format, convert, identify the operator of, and mask
 **Egyptian mobile numbers** — with **zero runtime dependencies**.
 
@@ -224,6 +226,25 @@ npm run typecheck
 ```
 
 No runtime dependencies; the only dev dependency is TypeScript.
+
+## Real-world integration: OTP signup (Node / Next.js API route)
+
+```ts
+import { toE164, isValidEgyptianMobile } from "@mohmad-dev/eg-phone-js";
+
+export async function POST(req: Request) {
+  const { mobile } = await req.json();
+  if (!isValidEgyptianMobile(mobile)) {
+    return Response.json({ error: "invalid_mobile" }, { status: 422 });
+  }
+  const e164 = toE164(mobile); // "+201012345678" — store/send OTP to this
+  // await smsProvider.send(e164, code);
+  return Response.json({ ok: true });
+}
+```
+
+Accepts Arabic-Indic digits and `+20`/`0020` forms, so users can type the
+number the way they normally write it.
 
 ## Related packages
 
